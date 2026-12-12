@@ -1,4 +1,4 @@
-# Firsti · 蛙在学习（Frog Study）
+# FrogStudy · 蛙在学习
 
 一款以“认真记录真实学习时光”为核心的学习计时、记录、统计与日程管理工具。支持 Windows 独立安装、浏览器 PWA、本地离线数据和 Supabase 云端模式。
 
