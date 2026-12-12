@@ -18,6 +18,10 @@ const note = ref('')
 const dashboardRecords = ref<StudyRecord[]>([])
 const dashboardEvents = ref<CalendarEvent[]>([])
 const status = computed(() => timer.status)
+const frogFeedback = ref('')
+const frogFeedbackTone = ref<'encourage' | 'angry' | 'gentle' | 'happy'>('encourage')
+let feedbackTimer: number | undefined
+let petCount = 0
 const selectedCourse = computed(() => coursesStore.activeCourses.find((course) => course.id === selectedCourseId.value) ?? coursesStore.activeCourses[0] ?? null)
 const displaySeconds = computed(() => timer.elapsedSeconds)
 const formattedTime = computed(() => {
@@ -54,6 +58,22 @@ const todayCourseTotals = computed(() => {
 })
 const todayTodos = computed(() => dashboardEvents.value.filter((event) => localDateKey(event.startsAt) === offsetDateKey(0)))
 const tomorrowTodos = computed(() => dashboardEvents.value.filter((event) => localDateKey(event.startsAt) === offsetDateKey(1)))
+
+function handleFrogPet(zone: 'head' | 'belly' | 'left-cheek' | 'right-cheek') {
+  const zoneName = zone === 'head' ? '脑袋' : zone === 'belly' ? '肚子' : '脸颊'
+  const messages = status.value === 'running'
+    ? ['现在是专注时间！手手收回去，快去学习！', '不许摸鱼，也不许摸蛙！先把这一段学完！', '哼，我要生气啦！专心看书，结束后再来摸我。']
+    : status.value === 'paused'
+      ? ['休息一下可以摸摸，不过记得马上回来继续哦。', `摸摸${zoneName}收到啦，休息够了就继续加油！`]
+      : status.value === 'completed' || completedToday.value.length > 0
+        ? [`摸摸${zoneName}好舒服！你今天真的很认真！`, '今天的学习完成得很棒，蛙蛙为你骄傲！', '辛苦啦！认真坚持的你最了不起！']
+        : [`摸摸${zoneName}可以，不过今天还没开始学习哦！`, '蛙蛙已经准备好了，我们现在就开始第一段专注吧！', '先学习一小会儿，完成后我会给你大大的夸奖！']
+  frogFeedbackTone.value = status.value === 'running' ? 'angry' : status.value === 'paused' ? 'gentle' : status.value === 'completed' || completedToday.value.length > 0 ? 'happy' : 'encourage'
+  frogFeedback.value = messages[petCount % messages.length] ?? messages[0] ?? ''
+  petCount += 1
+  window.clearTimeout(feedbackTimer)
+  feedbackTimer = window.setTimeout(() => { frogFeedback.value = '' }, 3600)
+}
 
 async function loadDashboard() {
   const from = new Date()
@@ -107,14 +127,17 @@ onMounted(async () => {
   document.addEventListener('visibilitychange', refreshOnForeground)
 })
 
-onBeforeUnmount(() => document.removeEventListener('visibilitychange', refreshOnForeground))
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', refreshOnForeground)
+  window.clearTimeout(feedbackTimer)
+})
 </script>
 
 <template>
   <div class="timer-layout">
     <section class="timer-stage">
       <p class="timer-greeting">今天也要认真学习呀！<span aria-hidden="true">♡</span></p>
-      <FrogMascot :state="status" />
+      <FrogMascot :state="status" interactive :feedback="frogFeedback" :feedback-tone="frogFeedbackTone" @pet="handleFrogPet" />
 
       <label class="course-select">
         <BookOpen :size="19" />
