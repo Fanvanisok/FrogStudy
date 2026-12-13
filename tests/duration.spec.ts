@@ -8,7 +8,7 @@ describe('DurationText', () => {
     const app = createApp(DurationText, { minutes: 230 })
     app.mount(host)
     await nextTick()
-    expect(host.textContent).toBe('3 h 50 min')
+    expect(host.textContent).toBe('3 小时 50 分钟')
     app.unmount()
   })
 })
