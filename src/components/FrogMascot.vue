@@ -54,10 +54,10 @@ onBeforeUnmount(() => {
     <Transition name="frog-talk"><div v-if="feedback" class="frog-feedback" role="status" aria-live="polite">{{ feedback }}</div></Transition>
     <Transition name="mascot-swap" mode="out-in"><img :key="state" :src="imageUrl" alt="" /></Transition>
     <template v-if="interactive && size === 'large'">
-      <button class="pet-zone pet-zone--head" type="button" aria-label="摸摸青蛙的脑袋" @pointerdown.prevent="startPet('head')" @pointermove="continuePet('head')"></button>
-      <button class="pet-zone pet-zone--belly" type="button" aria-label="摸摸青蛙的肚子" @pointerdown.prevent="startPet('belly')" @pointermove="continuePet('belly')"></button>
-      <button class="pet-zone pet-zone--left-cheek" type="button" aria-label="摸摸青蛙的左脸颊" @pointerdown.prevent="startPet('left-cheek')" @pointermove="continuePet('left-cheek')"></button>
-      <button class="pet-zone pet-zone--right-cheek" type="button" aria-label="摸摸青蛙的右脸颊" @pointerdown.prevent="startPet('right-cheek')" @pointermove="continuePet('right-cheek')"></button>
+      <button class="pet-zone pet-zone--head" type="button" aria-label="摸摸青蛙的脑袋" @pointerdown.prevent="startPet('head')" @pointermove="continuePet('head')" @click="react('head')"></button>
+      <button class="pet-zone pet-zone--belly" type="button" aria-label="摸摸青蛙的肚子" @pointerdown.prevent="startPet('belly')" @pointermove="continuePet('belly')" @click="react('belly')"></button>
+      <button class="pet-zone pet-zone--left-cheek" type="button" aria-label="摸摸青蛙的左脸颊" @pointerdown.prevent="startPet('left-cheek')" @pointermove="continuePet('left-cheek')" @click="react('left-cheek')"></button>
+      <button class="pet-zone pet-zone--right-cheek" type="button" aria-label="摸摸青蛙的右脸颊" @pointerdown.prevent="startPet('right-cheek')" @pointermove="continuePet('right-cheek')" @click="react('right-cheek')"></button>
       <span class="pet-reaction" aria-hidden="true">{{ feedbackTone === 'angry' ? '💢' : feedbackTone === 'happy' ? '✨' : '♡' }}</span>
       <span class="pet-hint">可以摸摸我的脑袋和肚子</span>
     </template>
@@ -94,20 +94,22 @@ onBeforeUnmount(() => {
   width: max-content;
   max-width: min(360px, 84%);
   padding: 12px 17px;
-  border: 1px solid rgba(92, 114, 59, .16);
+  border: 2px solid #20241d;
   border-radius: 18px 18px 18px 6px;
-  color: #4d6237;
-  background: rgba(255, 254, 246, .96);
-  box-shadow: 0 12px 30px rgba(72, 91, 45, .14);
+  color: #11130f;
+  background: #fff;
+  box-shadow: 5px 6px 0 rgba(28, 32, 24, .16), 0 14px 30px rgba(45, 51, 38, .12);
   font-size: 16px;
   font-weight: 800;
   line-height: 1.45;
   text-align: center;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .16);
+  -webkit-text-stroke: .18px #11130f;
   transform: translateX(-50%);
   pointer-events: none;
 }
-.mascot-frame[data-tone="angry"] .frog-feedback { color:#8d4d3d;background:rgba(255,244,235,.97);border-color:rgba(179,92,67,.2) }
-.mascot-frame[data-tone="happy"] .frog-feedback { color:#60772f;background:rgba(250,255,226,.97) }
+.frog-feedback::after { content:"";position:absolute;left:20%;bottom:-8px;width:14px;height:14px;border-right:2px solid #20241d;border-bottom:2px solid #20241d;background:#fff;transform:rotate(45deg) }
+.mascot-frame[data-tone="angry"] .frog-feedback,.mascot-frame[data-tone="happy"] .frog-feedback,.mascot-frame[data-tone="gentle"] .frog-feedback { color:#11130f;background:#fff;border-color:#20241d }
 .pet-zone { position:absolute;z-index:3;padding:0;border:0;border-radius:50%;background:transparent;cursor:grab;touch-action:none }
 .pet-zone:active { cursor:grabbing }
 .pet-zone:focus-visible { outline:3px solid rgba(153,184,90,.48);outline-offset:2px;background:rgba(196,224,121,.08) }
