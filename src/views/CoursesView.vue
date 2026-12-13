@@ -4,9 +4,11 @@ import { Archive, BookOpen, ChevronRight, Pencil, Plus, RotateCcw, Trash2, X } f
 import DurationText from '@/components/DurationText.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import { useCoursesStore } from '@/stores/courses'
+import { useTimerStore } from '@/stores/timer'
 import type { Course } from '@/types/domain'
 
 const store = useCoursesStore()
+const timer = useTimerStore()
 const editorOpen = ref(false)
 const archivedOpen = ref(false)
 const deleteConfirmOpen = ref(false)
@@ -34,9 +36,12 @@ async function confirmPermanentDelete() {
     permanentDeleteTarget.value = null
   } catch { /* store exposes the error inside the confirmation dialog */ }
 }
-function minutes(course: Course) { return Math.round(course.totalDurationSeconds / 60) }
+function isActiveCourse(course: Course) { return timer.session?.courseId === course.id && (timer.status === 'running' || timer.status === 'paused') }
+function minutes(course: Course) { return Math.round((course.totalDurationSeconds + (isActiveCourse(course) ? timer.elapsedSeconds : 0)) / 60) }
 
-onMounted(() => store.load())
+onMounted(async () => {
+  await Promise.all([store.load(), timer.initialized ? timer.refresh() : timer.initialize()])
+})
 </script>
 
 <template>
@@ -49,7 +54,7 @@ onMounted(() => store.load())
     <section class="course-grid">
       <article v-for="course in store.activeCourses" :key="course.id" class="course-card">
         <div class="course-card__icon" :style="{ '--course-color': '#8ca956' }"><BookOpen :size="24" /></div>
-        <div class="course-card__content"><h2>{{ course.name }}</h2><div class="course-card__duration"><span>累计学习</span><strong><DurationText :minutes="minutes(course)" /></strong></div><div class="progress-track"><i :style="{ width: `${Math.min(100, Math.max(4, minutes(course) / 24))}%` }"></i></div></div>
+        <div class="course-card__content"><h2>{{ course.name }}</h2><div class="course-card__duration"><span>{{ isActiveCourse(course) ? '累计学习 · 正在计时' : '累计学习' }}</span><strong><DurationText :minutes="minutes(course)" /></strong></div><div class="progress-track"><i :style="{ width: `${Math.min(100, Math.max(4, minutes(course) / 24))}%` }"></i></div></div>
         <div class="course-card__actions"><button type="button" :aria-label="`归档${course.name}`" @click="archiveCourse(course)"><Archive :size="18" /></button><button type="button" :aria-label="`编辑${course.name}`" @click="openEdit(course)"><Pencil :size="18" /></button></div>
       </article>
       <button class="course-card course-card--add" type="button" @click="openCreate"><Plus :size="28" /><span>添加一门新课程</span></button>
